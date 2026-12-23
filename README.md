@@ -28,7 +28,8 @@ It checks every 2 seconds and uses about 20 MB of RAM.
 ## Limitations
 
 - Only sees playback on the same PC, not on your phone.
-- The local player files and the Spotify icon on the status are undocumented. If Spotify or Discord changes them, the cover or the icon may disappear.
+- The local player files are undocumented. If Spotify changes them, the cover may disappear.
+- The Spotify icon next to "Listening to Spotify" is missing. Discord only draws it for its own integration.
 - Not tested with the Microsoft Store version of Spotify. The cover will probably be missing there.
 
 ## Build

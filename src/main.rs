@@ -59,7 +59,9 @@ impl Presence {
             && (self.start_ms - other.start_ms).abs() < 4000
     }
 
-    fn activity(&self, user_id: &str) -> Value {
+    /// Don't add a `spotify:` party ID to get the Spotify icon. Discord then treats this as its own
+    /// integration and hides the status unless that integration sees a song playing.
+    fn activity(&self) -> Value {
         let mut activity = json!({
             "name": "Spotify",
             "type": 2,                // Listening
@@ -67,8 +69,6 @@ impl Presence {
             "details": fit(&self.title),
             "state": fit(&self.show),
             "timestamps": { "start": self.start_ms },
-            // Discord draws the Spotify icon next to the name only for party IDs of this form.
-            "party": { "id": format!("spotify:{user_id}") },
         });
         if self.length_ms > 0 {
             activity["timestamps"]["end"] = json!(self.start_ms + self.length_ms);
@@ -157,7 +157,7 @@ impl Worker {
             none => none.insert(Discord::connect()?),
         };
         self.last_send = Some(Instant::now());
-        discord.set_activity(presence.activity(&discord.user_id))?;
+        discord.set_activity(presence.activity())?;
         set_status(format!("Podcast: {}", presence.show));
         self.shown = Some(presence);
         Ok(())
@@ -227,7 +227,7 @@ mod tests {
     #[test]
     fn time_bar_spans_the_episode() {
         let times = &Presence::new(&track("Episode 1", "", "Some Show", 0), None, 1_000_000)
-            .activity("1")["timestamps"];
+            .activity()["timestamps"];
         assert_eq!(
             times["end"].as_i64().unwrap() - times["start"].as_i64().unwrap(),
             3_600_000
@@ -246,7 +246,7 @@ mod tests {
             println!(
                 "{:#}",
                 discord
-                    .set_activity(Presence::new(&track, cover, now_ms()).activity(&discord.user_id))
+                    .set_activity(Presence::new(&track, cover, now_ms()).activity())
                     .unwrap()
             );
         }

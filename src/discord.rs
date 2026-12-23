@@ -21,7 +21,6 @@ const OP_PONG: u32 = 4;
 pub struct Discord {
     pipe: File,
     nonce: u64,
-    pub user_id: String,
 }
 
 impl Discord {
@@ -35,22 +34,12 @@ impl Discord {
             else {
                 continue;
             };
-            let mut discord = Discord {
-                pipe,
-                nonce: 0,
-                user_id: String::new(),
-            };
+            let mut discord = Discord { pipe, nonce: 0 };
             let ready = discord
                 .send(OP_HANDSHAKE, &json!({ "v": 1, "client_id": CLIENT_ID }))
                 .and_then(|_| discord.wait_for(|m| m["evt"] == "READY"));
             match ready {
-                Ok(ready) => {
-                    discord.user_id = ready["data"]["user"]["id"]
-                        .as_str()
-                        .unwrap_or_default()
-                        .to_string();
-                    return Ok(discord);
-                }
+                Ok(_) => return Ok(discord),
                 Err(e) => error = e,
             }
         }
